@@ -8,6 +8,8 @@ void ParseInput(std::string input) {
     std::string current;
     bool quotes = false;
 
+    if (input == "exit") { return; }
+
     for (char i : input) {
         if (i == ' ' && !quotes) {
             fields.push_back(current);
