@@ -67,9 +67,7 @@ void CommandRmdir(std::vector<std::string>& params) {
         return;
     }
 
-    for (auto it = current->GetChildren().begin(); it != current->GetChildren().end(); it++) {
-        Node* child = *it;
-
+    for (Node* child : current->GetChildren()) {
         if (child->GetName() != name) { continue; }
 
         if (safe && !child->GetChildren().empty()) {
@@ -81,7 +79,7 @@ void CommandRmdir(std::vector<std::string>& params) {
             if (input.empty() || (input[0] != 'y' && input[0] != 'Y')) { return; }
         }
 
-        current->DeleteChild(it);
+        current->DeleteChild(child);
 
         return;
     }

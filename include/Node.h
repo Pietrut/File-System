@@ -19,7 +19,7 @@ public:
 
     void Rename(std::string newName);
     void AddChild(std::string name, bool isDirectory);
-    void DeleteChild(std::vector<Node*>::iterator it);
+    void DeleteChild(Node* child);
 };
 
 extern Node* current;
