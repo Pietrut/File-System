@@ -1,8 +1,21 @@
 #include "../include/common.h"
+#include "../include/input.h"
 #include "../include/commands.h"
 #include "../include/Node.h"
 
 std::unordered_map<std::string, Command> commands;
+
+void CommandCd(std::vector<std::string>& params) {
+    Node* last;
+
+    if (params.size() != 2) {
+        std::cout << "The syntax of the command is incorrect.\n";
+        return;
+    }
+
+    last = ResolvePath(params[1]);
+    if (last) { current = last; }
+}
 
 void CommandDir(std::vector<std::string>& params) {
     for (Node* child : current->GetChildren()) {
@@ -54,7 +67,7 @@ void CommandRmdir(std::vector<std::string>& params) {
         return;
     }
 
-    for (auto it = current->GetChildren().begin(); it != current->GetChildren().end(); ++it) {
+    for (auto it = current->GetChildren().begin(); it != current->GetChildren().end(); it++) {
         Node* child = *it;
 
         if (child->GetName() != name) { continue; }
@@ -77,6 +90,7 @@ void CommandRmdir(std::vector<std::string>& params) {
 }
 
 void RegisterCommands() {
+    commands["cd"] = CommandCd;
     commands["dir"] = CommandDir;
     commands["mkdir"] = CommandMkdir;
     commands["md"] = CommandMkdir;

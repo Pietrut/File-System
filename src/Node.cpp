@@ -14,7 +14,7 @@ void Node::AddChild(std::string name, bool isDirectory) {
     children.push_back(new Node(this, name, isDirectory));
 }
 
-void Node::DeleteChild(std::vector<Node *>::iterator it) {
+void Node::DeleteChild(std::vector<Node*>::iterator it) {
     if (!this->isDirectory) { return; }
 
     children.erase(it);
