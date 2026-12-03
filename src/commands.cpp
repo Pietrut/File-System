@@ -36,19 +36,20 @@ void CommandMkdir(std::vector<std::string>& params) {
         std::cout << "The syntax of the command is incorrect.\n";
         return;
     }
+    name = params[1];
 
     for (Node* child : current->GetChildren()) {
-        if (child->GetName() != params[1]) { continue; }
+        if (child->GetName() != name) { continue; }
 
         std::cout << "File already exists with this name!\n";
         return;
     }
 
-    current->AddChild(params[1], true);
+    current->AddChild(name, true);
 }
 
 void CommandRmdir(std::vector<std::string>& params) {
-    std::string name = "";
+    std::string name, input;
     bool subFiles = false, safe = true;
 
     if (params.size() < 2) {
@@ -70,13 +71,20 @@ void CommandRmdir(std::vector<std::string>& params) {
     for (Node* child : current->GetChildren()) {
         if (child->GetName() != name) { continue; }
 
-        if (safe && !child->GetChildren().empty()) {
-            std::cout << name << ", Are you sure (Y/N)? ";
+        if (!child->GetChildren().empty()) {
+            if (!subFiles) {
+                std::cout << "The directory is not empty.\n";
+                return;
+            }
 
-            std::string input;
-            std::getline(std::cin, input);
+            if (safe) {
+                while (input.empty()) {
+                    std::cout << name << ", Are you sure (Y/N)? ";
+                    std::getline(std::cin, input);
 
-            if (input.empty() || (input[0] != 'y' && input[0] != 'Y')) { return; }
+                    if (!input.empty() && input[0] != 'y' && input[0] != 'Y') { return; }
+                }
+            }
         }
 
         current->DeleteChild(child);

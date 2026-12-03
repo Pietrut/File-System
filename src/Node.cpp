@@ -18,10 +18,16 @@ void Node::DeleteChild(Node* child) {
     if (!this->isDirectory) { return; }
 
     for (size_t i = 0; i < children.size(); i++) {
-        if (children[i] == child) {
-            delete children[i];
-            children.erase(children.begin() + i);
-            return;
+        if (children[i] != child) { continue; }
+
+        if (child->Directory()) {
+            for (Node* grandChild : children[i]->GetChildren()) {
+                children[i]->DeleteChild(grandChild);
+            }   
         }
+
+        delete children[i];
+        children.erase(children.begin() + i);
+        return;
     }
 }

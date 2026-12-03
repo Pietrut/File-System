@@ -10,6 +10,8 @@ void ParseInput(std::string input) {
 
     for (char i : input) {
         if (i == ' ' && !quotes) {
+            if (field.empty()) { continue; }
+            
             fields.push_back(field);
             field = "";
         } else if (i == '"') {
