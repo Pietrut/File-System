@@ -33,51 +33,69 @@ void ParseInput(std::string input) {
     commands[fields[0]](fields);
 }
 
-Node* ResolvePath(std::string input) {
+ResolvedPath ResolvePath(std::string input) {
     std::vector<std::string> items;
     std::string item;
     Node* last = current;
-    size_t number = 0;
-    int depth = 0;
 
-    if (input.empty()) { return nullptr; }
+    if (input.empty()) {
+        return {nullptr, ""};
+    }
 
-    for (char i : input) {
-        if (i == '\\') {
-            items.push_back(item);
-            item = "";
-        } else {
-            item.push_back(i);
+    for (char c : input) {
+        if (c == '\\') {
+            if (!item.empty()) {
+                items.push_back(item);
+                item.clear();
+            }
+        }
+        else {
+            item.push_back(c);
         }
     }
 
-    if (!item.empty()) { items.push_back(item); }
+    if (!item.empty()) {
+        items.push_back(item);
+    }
+
+    if (items.empty()) {
+        return {nullptr, ""};
+    }
+
+    size_t number = 0;
 
     if (items[0] == Env->GetName() + ':') {
         last = Env;
-        depth++;
         number++;
-    } else if (items[0] == "..") {
+    }
+    else if (items[0] == "..") {
         last = current->GetParent();
-        depth++;
+
+        if (!last) {
+            return {nullptr, ""};
+        }
+
         number++;
     }
 
-    while (number < items.size()) {
+    while (number < items.size() - 1) {
+        Node* found = nullptr;
+
         for (Node* child : last->GetChildren()) {
-            if (child->GetName() != items[number]) { continue; }
-            
-            last = child;
-            depth++;
-            break;
+            if (child->GetName() == items[number]) {
+                found = child;
+                break;
+            }
         }
 
-        if (depth != number + 1) {
+        if (!found || !found->Directory()) {
             std::cout << "Invalid switch - \"" << items[number] << "\".\n";
-            return nullptr;
+            return {nullptr, ""};
         }
+
+        last = found;
         number++;
     }
 
-    return last;
+    return {last, items.back()};
 }
