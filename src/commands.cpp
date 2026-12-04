@@ -23,7 +23,7 @@ void CommandCd(std::vector<std::string>& params) {
     if (!resolved.parent) { return; }
 
     for (Node* child : resolved.parent->GetChildren()) {
-        if (child->GetName() == resolved.name && child->Directory()) {
+        if (child->GetName() == resolved.name && child->IsDirectory()) {
             target = child;
             break;
         }
@@ -38,12 +38,12 @@ void CommandCd(std::vector<std::string>& params) {
 }
 
 void CommandDir(std::vector<std::string>& params) {
+    char dateTime[50];
+
     for (Node* child : current->GetChildren()) {
-        if (child->Directory()) {
-            std::cout << "    <DIR>    ";
-        } else {
-            std::cout << "             ";
-        }
+        strftime(dateTime, 50, "%d.%m.%y %H:%M", child->GetCreated());
+
+        std::cout << dateTime << "    " << ((child->IsDirectory()) ? "<DIR>" : "") << "    ";
 
         std::cout << child->GetName() << '\n';
     }
@@ -57,14 +57,12 @@ void CommandMkdir(std::vector<std::string>& params) {
 
     ResolvedPath resolved = ResolvePath(params[1]);
 
-    if (!resolved.parent) {
-        return;
-    }
+    if (!resolved.parent) { return; }
 
     // Check if the name already exists
     for (Node* child : resolved.parent->GetChildren()) {
         if (child->GetName() == resolved.name) {
-            std::cout << "File already exists with this name!\n";
+            std::cout << "File already exists with this name.\n";
             return;
         }
     }
@@ -102,9 +100,7 @@ void CommandRmdir(std::vector<std::string>& params) {
 
     ResolvedPath resolved = ResolvePath(name);
 
-    if (!resolved.parent) {
-        return;
-    }
+    if (!resolved.parent) { return; }
 
     for (Node* child : resolved.parent->GetChildren()) {
         if (child->GetName() == resolved.name) {
@@ -118,7 +114,7 @@ void CommandRmdir(std::vector<std::string>& params) {
         return;
     }
 
-    if (!target->Directory()) {
+    if (!target->IsDirectory()) {
         std::cout << resolved.name << " is not a directory.\n";
         return;
     }
@@ -144,6 +140,97 @@ void CommandRmdir(std::vector<std::string>& params) {
     resolved.parent->DeleteChild(target);
 }
 
+void CommandRen(std::vector<std::string>& params) {
+    if (params.size() != 3) {
+        std::cout << "The syntax of the command is incorrect.\n";
+        return;
+    }
+
+    ResolvedPath resolved = ResolvePath(params[1]);
+
+    if (!resolved.parent) { return; }
+
+    for (Node* child : resolved.parent->GetChildren()) {
+        if (child->GetName() == params[2]) {
+            std::cout << "File already exists with this name.\n";
+            return;
+        }
+
+        if (child->GetName() == resolved.name) {
+            child->Rename(params[2]);
+            return;
+        }
+    }
+}
+
+void CommandEcho(std::vector<std::string>& params) {
+    std::string text, operation;
+    Node* target = nullptr;
+
+    if (params.size() < 3) {
+        std::cout << "The syntax of the command is incorrect.\n";
+        return;
+    }
+
+    for (size_t i = 1; i < params.size(); i++) {
+        if (i == params.size() - 1) {
+            std::cout << "The syntax of the command is incorrect.\n";
+            return;
+        }
+
+        if (params[i] == ">") {
+            operation = "Write";
+            break;
+        } else if (params[i] == ">>") {
+            operation = "Append";
+            break;
+        }
+
+        text = text + params[i] + ' ';
+    }
+
+    ResolvedPath resolved = ResolvePath(params.back());
+
+    for (Node* child : resolved.parent->GetChildren()) {
+        if (child->GetName() != resolved.name) { continue; }
+        target = child;
+        break;
+    } 
+
+    if (target == nullptr) {
+        resolved.parent->AddChild(resolved.name, false);
+        target = resolved.parent->GetChildren().back();
+    }
+
+    if (operation == "Write") {
+        target->Write(text);
+    } else {
+        target->Append(text);
+    }
+}
+
+void CommandType(std::vector<std::string>& params) {
+    if (params.size() != 2) {
+        std::cout << "The syntax of the command is incorrect.\n";
+        return;
+    }
+
+    ResolvedPath resolved = ResolvePath(params[1]);
+
+    for (Node* child : resolved.parent->GetChildren()) {
+        if (child->GetName() != resolved.name) { continue; }
+        
+        if (child->IsDirectory()) {
+            std::cout << "Access is denied.\n";
+            return;
+        }
+
+        std::cout << child->GetText() << '\n';
+
+        break;
+    } 
+}
+
 void RegisterCommands() {
     commands["cd"] = CommandCd;
     commands["dir"] = CommandDir;
@@ -151,4 +238,7 @@ void RegisterCommands() {
     commands["md"] = CommandMkdir;
     commands["rmdir"] = CommandRmdir;
     commands["rd"] = CommandRmdir;
+    commands["ren"] = CommandRen;
+    commands["echo"] = CommandEcho;
+    commands["type"] = CommandType;
 }

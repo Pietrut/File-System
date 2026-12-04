@@ -3,7 +3,7 @@
 #include "../include/commands.h"
 #include "../include/Node.h"
 
-Node* Env = new Node(nullptr, "VirtualEnv:", true);
+Node* Env = new Node(nullptr, "VirtualEnv:", true, true);
 Node* current = Env;
 
 int main() {
@@ -15,7 +15,7 @@ int main() {
     std::cout << "\n!Nothing here affects your real system!\n\n";
 
     while (input != "exit") {
-        std::cout << current->GetName() << "\\>";
+        std::cout << current->GetPath() << ((current->GetName() == Env->GetName()) ? "\\" : "") << ">";
         std::getline(std::cin, input);
 
         ParseInput(input);

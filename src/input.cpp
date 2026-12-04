@@ -88,7 +88,7 @@ ResolvedPath ResolvePath(std::string input) {
             }
         }
 
-        if (!found || !found->Directory()) {
+        if (!found || !found->IsDirectory()) {
             std::cout << "Invalid switch - \"" << items[number] << "\".\n";
             return {nullptr, ""};
         }
